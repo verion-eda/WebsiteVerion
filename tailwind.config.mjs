@@ -14,21 +14,19 @@ export default {
           "surface-hover": "#12121a",
           border: "#1a1a24",
           "border-light": "#2a2a3a",
-          muted: "#6b6b7b",
+          muted: "#7d7d8d",
           subtle: "#a0a0b0",
           accent: "#00d4ff",
           "accent-bright": "#00e5ff",
           "accent-dim": "#00d4ff18",
-          orange: "#0088ff",
-          amber: "#00ffcc",
+          "accent-2": "#0088ff",
+          "accent-3": "#00ffcc",
           heading: "#e0dde6",
-          glow: "#00d4ff",
-          "glow-orange": "#0088ff",
         },
       },
       animation: {
-        "fade-in": "fadeIn 0.8s ease-out forwards",
-        "fade-in-slow": "fadeIn 1.2s ease-out forwards",
+        "fade-in": "fadeIn 0.8s ease-out both",
+        "fade-in-slow": "fadeIn 1.2s ease-out both",
       },
       keyframes: {
         fadeIn: {
@@ -37,13 +35,13 @@ export default {
         },
       },
       boxShadow: {
-        "neon-red":
+        "ring-accent":
           "0 0 0 1px rgba(0, 212, 255, 0.08)",
-        "neon-red-strong":
+        "ring-accent-strong":
           "0 0 0 1px rgba(0, 212, 255, 0.15)",
-        "neon-orange":
+        "ring-accent-2":
           "0 0 0 1px rgba(0, 136, 255, 0.08)",
-        "neon-inner": "inset 0 0 0 1px rgba(0, 212, 255, 0.04)",
+        "ring-inner": "inset 0 0 0 1px rgba(0, 212, 255, 0.04)",
       },
     },
   },

@@ -18,7 +18,7 @@ const {
       <button class="tron-btn" id="tron-scatter-btn">PULSE</button>
     </div>
   )}
-  <canvas class="tron-chip-canvas" style="display:block; width:100%; height:100%;"></canvas>
+  <canvas class="tron-chip-canvas" aria-hidden="true" style="display:block; width:100%; height:100%;"></canvas>
 </div>
 
 <style>
@@ -35,8 +35,8 @@ const {
 
   .tron-btn {
     background: transparent;
-    border: 1px solid rgba(0, 212, 255, 0.25);
-    color: #00d4ff;
+    border: 1px solid rgb(var(--verion-accent-rgb) / 0.25);
+    color: rgb(var(--verion-accent-rgb));
     font-size: 10px;
     font-family: 'JetBrains Mono', monospace;
     padding: 5px 12px;
@@ -46,18 +46,20 @@ const {
   }
 
   .tron-btn:hover {
-    background: rgba(0, 212, 255, 0.12);
-    border-color: #00d4ff;
+    background: rgb(var(--verion-accent-rgb) / 0.12);
+    border-color: rgb(var(--verion-accent-rgb));
   }
 </style>
 
 <script>
   import { gsap } from 'gsap';
 
-  (function () {
-    const wrapper = document.querySelector('.tron-chip-wrapper') as HTMLElement | null;
-    const canvas  = wrapper?.querySelector('.tron-chip-canvas') as HTMLCanvasElement | null;
-    if (!wrapper || !canvas) return;
+  // Astro bundles this script once per page even when the component is
+  // rendered several times (e.g. separate desktop and mobile instances),
+  // so all state lives in initChip() and every wrapper gets its own copy.
+  function initChip(wrapper: HTMLElement) {
+    const canvas = wrapper.querySelector('.tron-chip-canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -106,6 +108,15 @@ const {
       dpr = window.devicePixelRatio || 1;
       W = wrapper!.offsetWidth;
       H = wrapper!.offsetHeight;
+      // Hidden instance (display:none at this breakpoint): skip canvas and
+      // geometry work entirely. The ResizeObserver fires again when it
+      // becomes visible, and the geometry is built then.
+      if (W === 0 || H === 0) {
+        geo = null;
+        // Release the backing store of a previously visible canvas.
+        canvas!.width = canvas!.height = 0;
+        return;
+      }
       canvas!.width  = Math.floor(W * dpr);
       canvas!.height = Math.floor(H * dpr);
       canvas!.style.width  = W + 'px';
@@ -402,6 +413,7 @@ const {
 
     function kick() {
       lastActivity = performance.now();
+      if (!geo) return; // hidden instance: nothing to animate
       if (!running) {
         running = true;
         animId = requestAnimationFrame(tick);
@@ -417,6 +429,7 @@ const {
     }
 
     const setMouse = (clientX: number, clientY: number) => {
+      if (!geo) return; // hidden instance: skip the layout read and tweens
       const rect = canvas!.getBoundingClientRect();
       mouseToX(clientX - rect.left);
       mouseToY(clientY - rect.top);
@@ -456,5 +469,7 @@ const {
 
     resize();
     draw(performance.now(), 0);
-  })();
+  }
+
+  document.querySelectorAll<HTMLElement>('.tron-chip-wrapper').forEach(el => initChip(el));
 </script>

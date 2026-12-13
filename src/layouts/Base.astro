@@ -11,9 +11,19 @@ const {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
     <head>
         <meta charset="UTF-8" />
+        <script is:inline>
+            (function (d) {
+                d.classList.remove('no-js');
+                // If the animation module never starts (blocked or failed to
+                // load), fall back to no-js so .reveal content is still shown.
+                setTimeout(function () {
+                    if (!d.hasAttribute('data-reveal-ready')) d.classList.add('no-js');
+                }, 3000);
+            })(document.documentElement);
+        </script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="description" content={description} />
         <title>{title}</title>
@@ -47,6 +57,13 @@ const {
 
         <style is:global>
             /* ── Tron Ares global styles ── */
+
+            /* Accent colour as space-separated RGB channels, so it can be used
+               with any alpha: rgb(var(--verion-accent-rgb) / 0.25).
+               Keep in sync with verion.accent (#00d4ff) in tailwind.config.mjs. */
+            :root {
+                --verion-accent-rgb: 0 212 255;
+            }
 
             /* Offset anchor jumps so they land below the fixed 64px nav.
                Lenis re-applies its own offset when active; this is the fallback
@@ -137,12 +154,12 @@ const {
             .card-glow:hover,
             .card-glow:active {
                 background-color: #0a0a0e;
-                border-color: rgba(0, 212, 255, 0.25);
+                border-color: rgb(var(--verion-accent-rgb) / 0.25);
             }
 
             /* Text glow — reserved for hero headline only */
             .text-glow {
-                text-shadow: 0 0 24px rgba(0, 212, 255, 0.18);
+                text-shadow: 0 0 24px rgb(var(--verion-accent-rgb) / 0.18);
             }
 
             .text-glow-subtle {
@@ -151,7 +168,7 @@ const {
 
             /* Subtle border */
             .border-glow {
-                box-shadow: inset 0 0 0 1px rgba(0, 212, 255, 0.04);
+                box-shadow: inset 0 0 0 1px rgb(var(--verion-accent-rgb) / 0.04);
             }
 
             /* Button — clean hover */
@@ -161,8 +178,8 @@ const {
             }
             .btn-neon:hover,
             .btn-neon:active {
-                background-color: rgba(0, 212, 255, 0.08);
-                border-color: rgba(0, 212, 255, 0.6);
+                background-color: rgb(var(--verion-accent-rgb) / 0.08);
+                border-color: rgb(var(--verion-accent-rgb) / 0.6);
             }
 
             /* Horizontal line divider */
@@ -171,7 +188,7 @@ const {
                 background: linear-gradient(
                     90deg,
                     transparent,
-                    rgba(0, 212, 255, 0.18),
+                    rgb(var(--verion-accent-rgb) / 0.18),
                     transparent
                 );
             }
@@ -192,21 +209,38 @@ const {
                 background: linear-gradient(
                     90deg,
                     transparent,
-                    rgba(0, 212, 255, 0.15),
+                    rgb(var(--verion-accent-rgb) / 0.15),
                     transparent
                 );
             }
 
             /* Selection styling */
             ::selection {
-                background: rgba(0, 212, 255, 0.28);
+                background: rgb(var(--verion-accent-rgb) / 0.28);
                 color: #e6faff;
                 text-shadow: none;
             }
             ::-moz-selection {
-                background: rgba(0, 212, 255, 0.28);
+                background: rgb(var(--verion-accent-rgb) / 0.28);
                 color: #e6faff;
                 text-shadow: none;
+            }
+
+            /* Keyboard focus ring for all links and buttons */
+            a:focus-visible,
+            button:focus-visible {
+                outline: 1px solid rgb(var(--verion-accent-rgb));
+                outline-offset: 3px;
+            }
+
+            /* Tailwind's animate-fade-in (hero) is plain CSS and ignores
+               reduced-motion; show those elements in their final state. */
+            @media (prefers-reduced-motion: reduce) {
+                .animate-fade-in {
+                    animation: none !important;
+                    opacity: 1 !important;
+                    transform: none !important;
+                }
             }
         </style>
     </head>
@@ -225,6 +259,11 @@ const {
             import Lenis from "lenis";
 
             gsap.registerPlugin(ScrollTrigger);
+
+            // If this module loaded too late, the inline fallback in <head> has
+            // already re-added `no-js` and the .reveal content is visible.
+            // Don't hide it again just to animate it back in.
+            const fellBack = document.documentElement.classList.contains("no-js");
 
             const prefersReduced = window.matchMedia(
                 "(prefers-reduced-motion: reduce)",
@@ -265,7 +304,7 @@ const {
                 });
             }
 
-            const reveals = gsap.utils.toArray<HTMLElement>(".reveal");
+            const reveals = fellBack ? [] : gsap.utils.toArray<HTMLElement>(".reveal");
 
             reveals.forEach((el) => {
                 // Honor legacy delay classes (reveal-delay-1 → 0.1s, etc.)
@@ -294,6 +333,11 @@ const {
                     },
                 );
             });
+
+            // Set last, once Lenis and every reveal tween exist: tells the inline
+            // fallback in <head> not to fire. If anything above throws, the flag
+            // is never set and the fallback still shows the content after 3s.
+            document.documentElement.setAttribute("data-reveal-ready", "");
 
             // Recalculate trigger positions once fonts have loaded
             if (document.fonts?.ready) {

@@ -4,12 +4,12 @@ import VerionChip from "./VerionChip.astro";
 ---
 
 <section
-    class="relative min-h-[100svh] md:h-screen px-8 lg:px-12 pt-32 md:pt-44 pb-16 section-connector overflow-hidden"
+    class="relative min-h-[100svh] md:min-h-screen px-8 lg:px-12 pt-32 md:pt-44 pb-16 section-connector overflow-hidden"
 >
     <!-- Ambient top glow -->
     <div
         class="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] pointer-events-none"
-        style="background: radial-gradient(ellipse at center, rgba(0, 212, 255, 0.04) 0%, transparent 70%); filter: blur(60px);"
+        style="background: radial-gradient(ellipse at center, rgb(var(--verion-accent-rgb) / 0.04) 0%, transparent 70%); filter: blur(60px);"
     >
     </div>
 
@@ -23,12 +23,19 @@ import VerionChip from "./VerionChip.astro";
     >
     </div>
 
-    <!-- Right: Chip animation — absolutely positioned, spans full section height -->
+    <!-- Right: Chip animation — spans full section height, right edge aligned
+         with the max-w-7xl content container (same px as the section) -->
     <div
-        class="absolute inset-y-0 right-12 w-[40%] hidden md:block animate-fade-in pointer-events-none"
-        style="animation-delay: 0.3s;"
+        class="absolute inset-0 px-8 lg:px-12 hidden md:block pointer-events-none"
     >
-        <VerionChip width="100%" height="100%" />
+        <div class="relative max-w-7xl mx-auto h-full">
+            <div
+                class="absolute inset-y-0 right-0 w-[40%] animate-fade-in"
+                style="animation-delay: 0.3s;"
+            >
+                <VerionChip width="100%" height="100%" />
+            </div>
+        </div>
     </div>
 
     <!-- Left: Text content — normal flow, anchored near top -->
@@ -42,15 +49,25 @@ import VerionChip from "./VerionChip.astro";
                     >accelerated.</span
                 >
             </h1>
+
+            <div
+                class="mt-10 md:mt-12 animate-fade-in"
+                style="animation-delay: 0.2s;"
+            >
+                <a href="mailto:info@verion-eda.com" class="btn-neon inline-flex items-center gap-2 h-11 px-5 border border-verion-accent/40 text-verion-accent font-mono text-sm">Get in touch <span aria-hidden="true">&rarr;</span></a>
+            </div>
         </div>
 
-        <!-- Mobile chip — visible below text on small screens -->
+        <!-- Mobile chip — square below text on small screens. The absolute
+             inner box gives VerionChip's 100% height a definite size. -->
         <div
-            class="md:hidden mt-12 max-w-xs mx-auto animate-fade-in pointer-events-none"
+            class="md:hidden relative aspect-square mt-12 max-w-xs mx-auto animate-fade-in pointer-events-none"
             style="animation-delay: 0.3s;"
             aria-hidden="true"
         >
-            <VerionChip width="100%" height="100%" />
+            <div class="absolute inset-0">
+                <VerionChip width="100%" height="100%" />
+            </div>
         </div>
     </div>
 </section>
