@@ -1,69 +1,84 @@
 ---
 // Team.astro
 
-const team = [
+type BioItem = { text: string; em: string };
+
+const team: {
+    name: string;
+    role: string;
+    bio: BioItem[];
+    linkedin: string;
+}[] = [
     {
         name: "Daniel Kiesewalter",
         role: "Co-founder",
         bio: [
-            "ETH MSc in EE, specialising in ML and signal processing",
-            "Sony, AI for chip design — trained LLMs for RTL generation, device simulation and optimisation",
-            "Built electronics and led the control team for AMZ’s mythen, the 0⁠–⁠100 km/h world-record race car",
-            "Designed photonic chips at Polariton (now Marvell)",
+            { text: "ETH MSc in EE, specialising in ML and signal processing", em: "ETH MSc in EE" },
+            { text: "Sony, AI for chip design — trained LLMs for RTL generation, device simulation and optimisation", em: "Sony, AI for chip design" },
+            { text: "Built electronics and led the control team for AMZ’s mythen, the 0⁠–⁠100 km/h world-record race car", em: "world-record race car" },
+            { text: "Designed photonic chips at Polariton (now Marvell)", em: "Polariton (now Marvell)" },
         ],
-        initials: "DK",
         linkedin: "https://www.linkedin.com/in/dakies/",
     },
     {
         name: "Yves Ineichen",
         role: "Co-founder",
         bio: [
-            "ETH Zurich PhD in High-Performance Computing, then IBM Research, scaling numerical algorithms across large clusters",
-            "Gordon Bell Prize, supercomputing’s top award (2015, for a simulation of Earth’s mantle)",
-            "8 years as Principal Deep Learning Engineer at PTC — accelerated CV training and inference",
+            { text: "ETH Zurich PhD in High-Performance Computing, then IBM Research, scaling numerical algorithms across large clusters", em: "ETH Zurich PhD in High-Performance Computing" },
+            { text: "Gordon Bell Prize, supercomputing’s top award (2015, for a simulation of Earth’s mantle)", em: "Gordon Bell Prize" },
+            { text: "8 years as Principal Deep Learning Engineer at PTC — accelerated CV training and inference", em: "Principal Deep Learning Engineer at PTC" },
         ],
-        initials: "YI",
         linkedin: "https://www.linkedin.com/in/yvesineichen/",
     },
 ];
+
+// Split a bullet around the first occurrence of its emphasis phrase.
+// If the phrase isn't found, the whole bullet renders as plain text.
+function splitBio({ text, em }: BioItem) {
+    const i = em ? text.indexOf(em) : -1;
+    if (i === -1) return { before: text, match: "", after: "" };
+    return {
+        before: text.slice(0, i),
+        match: em,
+        after: text.slice(i + em.length),
+    };
+}
 ---
 
 <section id="team" class="py-28 px-8 lg:px-12 section-connector">
     <div class="max-w-7xl mx-auto">
         <div class="reveal">
-            <p class="font-mono text-xs text-verion-accent uppercase tracking-widest mb-6 text-glow-subtle">
-                // Team
-            </p>
-
-            <h2 class="text-3xl md:text-5xl lg:text-6xl font-bold text-verion-heading max-w-3xl leading-tight tracking-tight">
-                We know the verification bottleneck firsthand.
+            <h2 class="font-mono text-xs font-normal text-verion-accent uppercase tracking-widest text-glow-subtle">
+                <span aria-hidden="true">// </span>Team
             </h2>
         </div>
 
-        <div class="mt-20 grid md:grid-cols-2 gap-px bg-verion-border/50 border border-verion-accent/10 border-glow max-w-3xl reveal">
+        <div class="mt-8 grid md:grid-cols-2 gap-px bg-verion-border/50 border border-verion-accent/10 border-glow max-w-5xl reveal">
             {team.map((member) => (
-                <div class="bg-verion-bg p-8 md:p-10 card-glow">
-                    <div class="w-12 h-12 border border-verion-accent/20 flex items-center justify-center font-mono text-xs text-verion-accent/60 mb-6">
-                        {member.initials}
-                    </div>
+                <div class="bg-verion-bg p-8 md:p-10 card-glow flex flex-col">
                     <h3 class="text-white font-medium text-lg">
                         {member.name}
                     </h3>
                     <p class="font-mono text-xs text-verion-accent mt-1.5 mb-3 text-glow-subtle">
                         {member.role}
                     </p>
-                    <ul class="text-sm text-verion-muted leading-relaxed mb-5 space-y-2 list-disc pl-4 marker:text-verion-accent/40">
-                        {member.bio.map((item) => (
-                            <li>{item}</li>
-                        ))}
+                    <ul class="text-sm text-verion-subtle leading-relaxed mb-5 space-y-2 list-disc pl-4 marker:text-verion-accent/40">
+                        {member.bio.map((item) => {
+                            const { before, match, after } = splitBio(item);
+                            return (
+                                <li>{before}{match && <span class="text-verion-heading font-medium">{match}</span>}{after}</li>
+                            );
+                        })}
                     </ul>
                     <a
                         href={member.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 text-xs font-mono text-verion-muted hover:text-verion-accent transition-colors duration-300"
+                        aria-label={`${member.name} on LinkedIn (opens in new tab)`}
+                        class="mt-auto self-start min-h-11 inline-flex items-center gap-2 text-xs font-mono text-verion-muted hover:text-verion-accent transition-colors duration-300"
                     >
                         <svg
+                            aria-hidden="true"
                             class="w-4 h-4"
                             viewBox="0 0 24 24"
                             fill="currentColor"
