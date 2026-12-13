@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Marketing/landing page for Verion EDA (verion-eda.com) — a GPU-accelerated RTL simulation tool. Single-page Astro site with Tailwind CSS. Deployed to GitHub Pages via GitHub Actions on push to `main`.
+Marketing/landing page for Verion EDA (verion-eda.com) — an RTL simulation tool. Single-page Astro site with Tailwind CSS. Deployed to GitHub Pages via GitHub Actions on push to `main`.
 
 ## Commands
 
